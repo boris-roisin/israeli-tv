@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "updated": "2026-12-01",
+  "channels": [
+    {
+      "id": "kan",
+      "number": 11,
+      "name": "כאן 11",
+      "logo": "builtin:kan",
+      "type": "site",
+      "enabled": true,
+      "url": "https://www.kan.org.il/live/",
+      "app": {
+        "androidPackage": "com.applicaster.il.ch1",
+        "tizenNameMatch": "כאן|kan"
+      }
+    },
+    {
+      "id": "keshet",
+      "number": 12,
+      "name": "קשת 12",
+      "logo": "builtin:keshet",
+      "type": "site",
+      "enabled": true,
+      "url": "https://www.mako.co.il/mako-vod-live-tv/VOD-6540b8dcb64fd31006.htm",
+      "app": {
+        "androidPackage": "com.keshet.mako.VODAndroidTV",
+        "tizenNameMatch": "קשת|mako|keshet"
+      }
+    },
+    {
+      "id": "reshet",
+      "number": 13,
+      "name": "רשת 13",
+      "logo": "builtin:reshet",
+      "type": "site",
+      "enabled": true,
+      "url": "https://13tv.co.il/live/",
+      "app": {
+        "androidPackage": "com.applicaster.iReshet",
+        "tizenNameMatch": "רשת|reshet"
+      }
+    },
+    {
+      "id": "now14",
+      "number": 14,
+      "name": "עכשיו 14",
+      "logo": "builtin:now14",
+      "type": "youtube_live",
+      "enabled": true,
+      "youtubeChannelId": "UCKEImtWikw9usC1pl_9m1nQ",
+      "fallbackUrl": "https://www.c14.co.il/live?t=1",
+      "app": {
+        "androidPackage": "com.gaiamobile.channel20"
+      }
+    },
+    {
+      "id": "i24",
+      "number": 24,
+      "name": "i24NEWS",
+      "logo": "builtin:i24",
+      "type": "youtube_live",
+      "enabled": true,
+      "youtubeChannelId": "UCisowXt5wZkp2sR3rFh9lnQ",
+      "app": {
+        "androidPackage": "tv.i24news.i24news"
+      }
+    },
+    {
+      "id": "ch16",
+      "number": 16,
+      "name": "ערוץ 16",
+      "logo": "builtin:ch16",
+      "type": "site",
+      "enabled": true,
+      "url": "https://ch16.co.il"
+    },
+    {
+      "id": "knesset",
+      "number": 99,
+      "name": "ערוץ הכנסת",
+      "logo": "builtin:knesset",
+      "type": "youtube_live",
+      "enabled": true,
+      "youtubeChannelId": "UCpjNXONNE-JUz7QACB1Cgcw",
+      "fallbackUrl": "https://www.knesset.tv/live/"
+    },
+    {
+      "id": "ch9",
+      "number": 9,
+      "name": "ערוץ 9",
+      "logo": "builtin:ch9",
+      "type": "site",
+      "enabled": true,
+      "url": "https://stream.9tv.co.il/player/channel/6882980c47aff185a00ab51a",
+      "fallbackUrl": "https://stream.9tv.co.il/",
+      "app": {
+        "androidPackage": "com.ninetv.stream.app"
+      }
+    }
+  ]
+}
