@@ -73,7 +73,8 @@
       "logo": "builtin:ch16",
       "type": "site",
       "enabled": true,
-      "url": "https://ch16.co.il"
+      "url": "https://www.ch16.co.il/player/channel/6a3448c2e20c91b5cd8c9da1",
+      "fallbackUrl": "https://www.ch16.co.il/"
     },
     {
       "id": "knesset",
