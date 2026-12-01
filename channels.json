@@ -98,6 +98,28 @@
       "app": {
         "androidPackage": "com.ninetv.stream.app"
       }
+    },
+    {
+      "id": "hinuchit",
+      "number": 23,
+      "name": "כאן חינוכית",
+      "logo": "builtin:hinuchit",
+      "type": "site",
+      "url": "https://www.kankids.org.il/kids-live/",
+      "app": {
+        "androidPackage": "com.applicaster.il.ch1"
+      },
+      "enabled": true
+    },
+    {
+      "id": "music24",
+      "number": 24,
+      "name": "מוזיקה 24",
+      "logo": "builtin:music24",
+      "type": "site",
+      "url": "https://www.mako.co.il/mako-vod-live-tv/VOD-b3480d2eff3fd31006.htm",
+      "fallbackUrl": "https://www.mako.co.il/24tv",
+      "enabled": true
     }
   ]
 }
