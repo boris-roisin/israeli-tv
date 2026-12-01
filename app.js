@@ -34,7 +34,7 @@
   /* ---------- remote config (channels.json), validated, with built-in fallback ---------- */
   var CFG_URL = 'https://boris-roisin.github.io/israeli-tv/channels.json';
   var ALLOW = ['youtube.com', 'youtube-nocookie.com', 'kan.org.il', 'mako.co.il', '13tv.co.il', 'c14.co.il', 'i24news.tv', 'i24news.co.il', 'ch16.co.il', '9tv.co.il', 'knesset.tv', 'kankids.org.il', 'boris-roisin.github.io'];
-  var HLS_ALLOW = ['kneset.gostreaming.tv'];
+  var HLS_ALLOW = ['kneset.gostreaming.tv', 'ch16israel-cdn.encoders.immergo.tv'];
   function okHls(u) {
     if (typeof u !== 'string' || u.length > 300 || u.indexOf('https://') !== 0) return false;
     var m = /^https:\/\/([a-z0-9.-]+)(:443)?\/[^?#\s]*\.m3u8$/i.exec(u); if (!m) return false;
