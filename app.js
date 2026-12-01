@@ -16,7 +16,7 @@
   ];
   var CH = CH_DEFAULT;
 
-  var dense = document.createElement('style'); dense.textContent = '.grid.dense .tile{height:120px}.grid.dense .tile .n{width:88px;height:88px}'; document.head.appendChild(dense);
+  var dense = document.createElement('style'); dense.textContent = '.grid.dense .tile{height:120px}.grid.dense .tile .n{width:88px;height:88px}#player iframe{width:1920px;height:1080px;left:0;top:0;right:auto;bottom:auto}'; document.head.appendChild(dense);
   var $ = function (id) { return document.getElementById(id); };
   var home = $('home'), player = $('player'), ids = $('ids'), toastEl = $('toast');
   var mode = 'home', focus = -1, last = 0, ytIndex = -1, osdTimer = null, toastTimer = null;
@@ -34,6 +34,12 @@
   /* ---------- remote config (channels.json), validated, with built-in fallback ---------- */
   var CFG_URL = 'https://boris-roisin.github.io/israeli-tv/channels.json';
   var ALLOW = ['youtube.com', 'youtube-nocookie.com', 'kan.org.il', 'mako.co.il', '13tv.co.il', 'c14.co.il', 'i24news.tv', 'i24news.co.il', 'ch16.co.il', '9tv.co.il', 'knesset.tv', 'kankids.org.il', 'boris-roisin.github.io'];
+  var HLS_ALLOW = ['kneset.gostreaming.tv'];
+  function okHls(u) {
+    if (typeof u !== 'string' || u.length > 300 || u.indexOf('https://') !== 0) return false;
+    var m = /^https:\/\/([a-z0-9.-]+)(:443)?\/[^?#\s]*\.m3u8$/i.exec(u); if (!m) return false;
+    return HLS_ALLOW.indexOf(m[1].toLowerCase()) >= 0;
+  }
   var PALETTE = ['#0ea5e9', '#ff6a3d', '#ef4444', '#2563eb', '#14b8a6', '#a78bfa', '#38bdf8', '#60a5fa', '#f59e0b', '#22c55e', '#ec4899', '#eab308'];
   function okUrl(u) {
     if (typeof u !== 'string' || u.length > 300 || u.indexOf('https://') !== 0) return false;
@@ -44,7 +50,7 @@
   function logoUrl(ch) { return LOGOS[ch.logo] || ch.logo; }
   function ytSrc(ch) {
     var base = 'https://www.youtube.com/embed/';
-    return (ch.type === 'ytv' ? base + ch.ytv + '?' : base + 'live_stream?channel=' + ch.yt + '&') + 'autoplay=1&rel=0&playsinline=1';
+    return (ch.type === 'ytv' ? base + ch.ytv + '?' : base + 'live_stream?channel=' + ch.yt + '&') + 'autoplay=1&rel=0&playsinline=1&vq=highres&enablejsapi=1&origin=https%3A%2F%2Fboris-roisin.github.io';
   }
   function validate(cfg) {
     if (!cfg || cfg.schema !== 1 || !Array.isArray(cfg.channels)) return null;
@@ -73,6 +79,7 @@
           if (typeof m !== 'string' || m.length > 40 || !/^[\w\u0590-\u05FF |.-]+$/.test(m)) return;
           c.type = 'app'; c.key = r.id; c.match = new RegExp(m, 'i');
         } else return;
+        if (okHls(r.hlsUrl)) c.hls = r.hlsUrl;
         seen[r.id] = 1; out.push(c);
       } catch (e) {}
     });
@@ -138,6 +145,7 @@
   function openIndex(i) {
     var ch = CH[i]; last = i; store('il_last_id', ch.id);
     if (ch.type === 'yt' || ch.type === 'ytv') return openYT(i);
+    if (ch.hls && ch.type === 'site') return openHls(i);
     if (ch.type === 'site') { toast('פותח את האתר הרשמי של ' + ch.name + '...'); setTimeout(function () { window.location.href = ch.url; }, 600); return; }
     var id = store('il_app_' + ch.key);
     if (!id) {
@@ -151,13 +159,37 @@
   }
 
   /* ---------- youtube ---------- */
-  function openYT(i) {
+  function openYT(i, noAuto) {
     ytIndex = i; mode = 'player'; var ch = CH[i];
     home.classList.add('hidden'); player.classList.remove('hidden');
     player.innerHTML = '<iframe allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen src="' + ytSrc(ch) + '"></iframe>' +
       '<div id="osd" class="osd">' + (ch.logo ? '<img src="' + logoUrl(ch) + '">' : '') + '<span>' + ch.name + '</span></div>';
     clearTimeout(osdTimer); osdTimer = setTimeout(function () { var o = $('osd'); if (o) o.classList.add('fade'); }, 4000);
+    (function () { var f = player.querySelector('iframe'); if (!f) return;
+      function q() { try { var w = f.contentWindow; ['setPlaybackQualityRange', 'setPlaybackQuality'].forEach(function (fn) { w.postMessage(JSON.stringify({event: 'command', func: fn, args: fn === 'setPlaybackQuality' ? ['hd1080'] : ['hd1080', 'hd1080']}), '*'); }); } catch (e) {} }
+      f.addEventListener('load', function () { try { f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1}), '*'); } catch (e) {} [1500, 4000, 9000].forEach(function (t) { setTimeout(q, t); }); }); })();
   }
+  function openHls(i) {
+    ytIndex = i; mode = 'player'; var ch = CH[i];
+    home.classList.add('hidden'); player.classList.remove('hidden');
+    player.innerHTML = '<video id="hv" autoplay playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;background:#000"></video>' +
+      '<div id="osd" class="osd">' + (ch.logo ? '<img src="' + logoUrl(ch) + '">' : '') + '<span>' + ch.name + '</span></div>';
+    clearTimeout(osdTimer); osdTimer = setTimeout(function () { var o = $('osd'); if (o) o.classList.add('fade'); }, 4000);
+    var v = $('hv');
+    v.addEventListener('error', function () {
+      if (mode !== 'player' || ytIndex !== i) return;
+      if (ch.type === 'yt' && ch.yt) { toast('השידור הישיר לא זמין, עובר ל-YouTube'); return openYT(i, true); }
+      if (ch.url) { toast('פותח את האתר הרשמי של ' + ch.name + '...'); setTimeout(function () { window.location.href = ch.url; }, 600); return; }
+      toast('הערוץ לא זמין כרגע');
+    });
+    v.src = ch.hls; try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== 'https://www.youtube.com' || mode !== 'player') return;
+    var d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+    var ch = CH[ytIndex];
+    if (d && d.event === 'onError' && ch && ch.hls && !player.querySelector('video')) { toast('YouTube לא זמין, עובר לשידור ישיר'); openHls(ytIndex); }
+  });
   function stepYT(dir) {
     var j = ytIndex;
     for (var s = 0; s < CH.length; s++) { j = (j + dir + CH.length) % CH.length; if (CH[j].type === 'yt' || CH[j].type === 'ytv') return openYT(j); }
@@ -216,6 +248,7 @@
       else if (back) exitApp();
     } else if (mode === 'player') {
       if (back) closePlayer();
+      else if (k === 405 && CH[ytIndex] && CH[ytIndex].hls) { if (player.querySelector('video')) openYT(ytIndex); else openHls(ytIndex); }
       else if (k === 37) stepYT(1);
       else if (k === 39) stepYT(-1);
     } else if (mode === 'ids') {
