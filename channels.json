@@ -74,7 +74,8 @@
       "type": "site",
       "enabled": true,
       "url": "https://www.ch16.co.il/player/channel/6a3448c2e20c91b5cd8c9da1",
-      "fallbackUrl": "https://www.ch16.co.il/"
+      "fallbackUrl": "https://www.ch16.co.il/",
+      "hlsUrl": "https://ch16israel-cdn.encoders.immergo.tv/master.m3u8"
     },
     {
       "id": "knesset",
@@ -84,7 +85,8 @@
       "type": "youtube_live",
       "enabled": true,
       "youtubeChannelId": "UCpjNXONNE-JUz7QACB1Cgcw",
-      "fallbackUrl": "https://www.knesset.tv/live/"
+      "fallbackUrl": "https://www.knesset.tv/live/",
+      "hlsUrl": "https://kneset.gostreaming.tv/p2-kneset/_definst_/myStream/playlist.m3u8"
     },
     {
       "id": "ch9",
