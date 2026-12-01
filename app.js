@@ -26,12 +26,12 @@
     toastEl.textContent = t; toastEl.classList.remove('hidden');
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.add('hidden'); }, 5000);
   }
-  function logoStyle(ch) { return 'background:#fff url(' + logoUrl(ch) + ') center/' + (ch.pad ? '78%' : 'cover') + ' no-repeat'; }
+  function logoStyle(ch) { if (!ch.logo) return 'background:' + ch.c + ';display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:700;color:#fff'; return 'background:#fff url(' + logoUrl(ch) + ') center/' + (ch.pad ? '78%' : 'cover') + ' no-repeat'; }
 
 
   /* ---------- remote config (channels.json), validated, with built-in fallback ---------- */
   var CFG_URL = 'https://boris-roisin.github.io/israeli-tv/channels.json';
-  var ALLOW = ['youtube.com', 'youtube-nocookie.com', 'kan.org.il', 'mako.co.il', '13tv.co.il', 'c14.co.il', 'i24news.tv', 'i24news.co.il', 'ch16.co.il', '9tv.co.il', 'knesset.tv', 'boris-roisin.github.io'];
+  var ALLOW = ['youtube.com', 'youtube-nocookie.com', 'kan.org.il', 'mako.co.il', '13tv.co.il', 'c14.co.il', 'i24news.tv', 'i24news.co.il', 'ch16.co.il', '9tv.co.il', 'knesset.tv', 'kankids.org.il', 'boris-roisin.github.io'];
   var PALETTE = ['#0ea5e9', '#ff6a3d', '#ef4444', '#2563eb', '#14b8a6', '#a78bfa', '#38bdf8', '#60a5fa', '#f59e0b', '#22c55e', '#ec4899', '#eab308'];
   function okUrl(u) {
     if (typeof u !== 'string' || u.length > 300 || u.indexOf('https://') !== 0) return false;
@@ -54,9 +54,11 @@
         if (typeof r.name !== 'string' || !r.name || r.name.length > 40) return;
         var logo = String(r.logo || '');
         var bm = /^builtin:([A-Za-z0-9_-]{1,32})$/.exec(logo);
-        if (bm) { var bd = CH_DEFAULT.filter(function (d) { return d.id === bm[1]; })[0]; if (!bd) return; logo = bd.logo; }
-        if (!/^[A-Za-z0-9_-]{1,40}\.(png|jpg)$/.test(logo)) return;
-        var c = {id: r.id, n: String(r.number || '').slice(0, 4), name: r.name, logo: logo, c: PALETTE[i % PALETTE.length], pad: /\.png$/.test(logo)};
+        var noLogo = false;
+        if (bm) { var bd = CH_DEFAULT.filter(function (d) { return d.id === bm[1]; })[0]; if (bd) logo = bd.logo; else noLogo = true; }
+        if (!noLogo && !/^[A-Za-z0-9_-]{1,40}\.(png|jpg)$/.test(logo)) return;
+        var c = {id: r.id, n: String(r.number || '').slice(0, 4), name: r.name, logo: noLogo ? '' : logo, c: PALETTE[i % PALETTE.length], pad: /\.png$/.test(logo)};
+        if (noLogo) c.letter = r.name.replace(/[^A-Za-z0-9\u0590-\u05FF ]/g, '').split(' ')[0].charAt(0) || r.name.charAt(0);
         if (r.type === 'youtube_live') { if (!/^UC[A-Za-z0-9_-]{22}$/.test(r.youtubeChannelId || '')) return; c.type = 'yt'; c.yt = r.youtubeChannelId; }
         else if (r.type === 'youtube_video') { if (!/^[A-Za-z0-9_-]{11}$/.test(r.youtubeVideoId || '')) return; c.type = 'ytv'; c.ytv = r.youtubeVideoId; }
         else if (r.type === 'site') {
@@ -103,10 +105,10 @@
     var h = '<div class="bg"></div><div class="wrap"><div class="top"><div class="brand"><img class="logo" style="background:none;box-shadow:none;object-fit:contain" src="'+APPICON+'"><div><h1>Israeli Tv</h1><div class="sub">כל הערוצים במקום אחד</div></div></div>' +
       '<div class="meta"><span id="net" class="pill ok">● מחובר לרשת</span><span id="clock" class="clock">--:--</span></div></div>' +
       '<div class="sec">המשך מהערוץ האחרון</div>' +
-      '<div id="t-hero" class="hero"><div class="lg" style="' + logoStyle(lc) + '"></div><b>' + lc.name + '</b><div class="cta">OK &nbsp;להפעלה</div></div>' +
+      '<div id="t-hero" class="hero"><div class="lg" style="' + logoStyle(lc) + '">' + (lc.letter || '') + '</div><b>' + lc.name + '</b><div class="cta">OK &nbsp;להפעלה</div></div>' +
       '<div class="sec">כל הערוצים</div><div class="grid' + (CH.length > 8 ? ' dense' : '') + '">';
     CH.forEach(function (c, i) {
-      h += '<div id="t-' + i + '" class="tile" style="--c:' + c.c + '"><div class="n" style="' + logoStyle(c) + '"></div><div><b>' + c.name + '</b></div></div>';
+      h += '<div id="t-' + i + '" class="tile" style="--c:' + c.c + '"><div class="n" style="' + logoStyle(c) + '">' + (c.letter || '') + '</div><div><b>' + c.name + '</b></div></div>';
     });
     h += '</div></div><div class="foot"><div class="keys"><span><kbd>◄ ►</kbd>בחירה</span><span><kbd>OK</kbd>פתיחה</span><span><kbd>Return</kbd>יציאה</span><span><kbd>כחול</kbd>מזהי אפליקציות</span></div></div>';
     home.innerHTML = h; applyFocus(); tick();
@@ -151,7 +153,7 @@
     ytIndex = i; mode = 'player'; var ch = CH[i];
     home.classList.add('hidden'); player.classList.remove('hidden');
     player.innerHTML = '<iframe allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen src="' + ytSrc(ch) + '"></iframe>' +
-      '<div id="osd" class="osd"><img src="' + logoUrl(ch) + '"><span>' + ch.name + '</span></div>';
+      '<div id="osd" class="osd">' + (ch.logo ? '<img src="' + logoUrl(ch) + '">' : '') + '<span>' + ch.name + '</span></div>';
     clearTimeout(osdTimer); osdTimer = setTimeout(function () { var o = $('osd'); if (o) o.classList.add('fade'); }, 4000);
   }
   function stepYT(dir) {
